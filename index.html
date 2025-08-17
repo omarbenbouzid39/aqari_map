@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عقاري موب - منصة العقارات الرقمية</title>
+    
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: rtl;
+            text-align: right;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .auth-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            color: #333;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 6rem 1.5rem 1.5rem;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .filters {
+            margin-bottom: 2rem;
+        }
+        
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .filter-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        /* Property Cards */
+        .properties-list {
+            max-height: calc(100vh - 400px);
+            overflow-y: auto;
+        }
+        
+        .property-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .property-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .property-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .property-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .property-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .property-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .property-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffc107;
+        }
+        
+        /* Map */
+        .map-container {
+            flex: 1;
+            position: relative;
+            margin-top: 80px;
+        }
+        
+        #map {
+            width: 100%;
+            height: calc(100vh - 80px);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .modal-close:hover {
+            background: #ff3838;
+        }
+        
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-image:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .file-label:hover {
+            background: #5a6fd8;
+        }
+        
+        /* Preview Images */
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .preview-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        /* Contact Info */
+        .contact-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin: 1rem 0;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .contact-btn {
+            padding: 0.5rem 1rem;
+            background: #25d366;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-btn:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+        
+        /* Floating Add Button */
+        .floating-add-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 50vh;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                transform: translateY(calc(100% - 60px));
+                transition: transform 0.3s ease;
+                border-radius: 20px 20px 0 0;
+            }
+            
+            .sidebar.open {
+                transform: translateY(0);
+            }
+            
+            .map-container {
+                margin-top: 80px;
+            }
+            
+            .floating-add-btn {
+                bottom: 70px;
+            }
+        }
+        
+        /* Map Popup */
+        .leaflet-popup-content {
+            text-align: center;
+            font-family: inherit;
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .popup-price {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .popup-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            bottom: 10px;
+            right: 50%;
+            transform: translateX(50%);
+            background: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1001;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<!-- Footer -->
+<footer style="text-align: center; padding: 10px; background: #f8f8f8; color: #333; font-size: 0.9rem; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;">
+    © 2025 جميع الحقوق محفوظة - عقاري موب | عمر بن بوزيد
+</footer>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <a href="#" class="logo">
+    <i class="fas fa-home"></i> عقاري موب 
+    <span style="color: green; font-size: 0.9rem; font-weight: bold; margin-right: 0.001px;">
+        Demo
+    </span>
+</a>
+
+
+        
+        <div class="auth-section">
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="userName">مرحبا، المستخدم</span>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </button>
+            </div>
+            
+            <div class="auth-buttons" id="authButtons">
+                <button class="btn btn-secondary" onclick="openLoginModal()">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+                <button class="btn btn-primary" onclick="openRegisterModal()">
+                    <i class="fas fa-user-plus"></i> حساب جديد
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="filters">
+                <h3 style="margin-bottom: 1rem; color: #333;">
+                    <i class="fas fa-filter"></i> البحث والفلترة
+                </h3>
+                
+                <div class="filter-group">
+                    <label class="filter-label">نوع العقار</label>
+                    <select class="filter-input" id="typeFilter">
+                        <option value="">جميع الأنواع</option>
+                        <option value="apartment">شقة</option>
+                        <option value="house">منزل</option>
+                        <option value="land">أرض</option>
+                        <option value="shop">محل تجاري</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">السعر الأدنى</label>
+                    <input type="number" class="filter-input" id="minPriceFilter" placeholder="أدخل السعر الأدنى">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">السعر الأعلى</label>
+                    <input type="number" class="filter-input" id="maxPriceFilter" placeholder="أدخل السعر الأعلى">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">المدينة</label>
+                    
+                       
+                            <select class="filter-input" id="cityFilter">
+    <option value="">جميع الولايات</option>
+    <option value="أدرار">أدرار</option>
+    <option value="الشلف">الشلف</option>
+    <option value="الأغواط">الأغواط</option>
+    <option value="أم البواقي">أم البواقي</option>
+    <option value="باتنة">باتنة</option>
+    <option value="بجاية">بجاية</option>
+    <option value="بسكرة">بسكرة</option>
+    <option value="بشار">بشار</option>
+    <option value="البليدة">البليدة</option>
+    <option value="البويرة">البويرة</option>
+    <option value="تمنراست">تمنراست</option>
+    <option value="تبسة">تبسة</option>
+    <option value="تلمسان">تلمسان</option>
+    <option value="تيارت">تيارت</option>
+    <option value="تيزي وزو">تيزي وزو</option>
+    <option value="الجزائر">الجزائر</option>
+    <option value="الجلفة">الجلفة</option>
+    <option value="جيجل">جيجل</option>
+    <option value="سطيف">سطيف</option>
+    <option value="سعيدة">سعيدة</option>
+    <option value="سكيكدة">سكيكدة</option>
+    <option value="سيدي بلعباس">سيدي بلعباس</option>
+    <option value="عنابة">عنابة</option>
+    <option value="قالمة">قالمة</option>
+    <option value="قسنطينة">قسنطينة</option>
+    <option value="المدية">المدية</option>
+    <option value="مستغانم">مستغانم</option>
+    <option value="المسيلة">المسيلة</option>
+    <option value="معسكر">معسكر</option>
+    <option value="ورقلة">ورقلة</option>
+    <option value="وهران">وهران</option>
+    <option value="البيض">البيض</option>
+    <option value="إليزي">إليزي</option>
+    <option value="برج بوعريريج">برج بوعريريج</option>
+    <option value="بومرداس">بومرداس</option>
+    <option value="الطارف">الطارف</option>
+    <option value="تندوف">تندوف</option>
+    <option value="تيسمسيلت">تيسمسيلت</option>
+    <option value="الوادي">الوادي</option>
+    <option value="خنشلة">خنشلة</option>
+    <option value="سوق أهراس">سوق أهراس</option>
+    <option value="تيبازة">تيبازة</option>
+    <option value="ميلة">ميلة</option>
+    <option value="عين الدفلى">عين الدفلى</option>
+    <option value="النعامة">النعامة</option>
+    <option value="عين تموشنت">عين تموشنت</option>
+    <option value="غرداية">غرداية</option>
+    <option value="غليزان">غليزان</option>
+    <option value="تيميمون">تيميمون</option>
+    <option value="برج باجي مختار">برج باجي مختار</option>
+    <option value="أولاد جلال">أولاد جلال</option>
+    <option value="بني عباس">بني عباس</option>
+    <option value="إن صالح">إن صالح</option>
+    <option value="إن قزام">إن قزام</option>
+    <option value="تقرت">تقرت</option>
+    <option value="جانت">جانت</option>
+    <option value="المغير">المغير</option>
+    <option value="المنيعة">المنيعة</option>
+</select>
+
+
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> تطبيق الفلترة
+                </button>
+            </div>
+            
+            <div class="properties-list" id="propertiesList">
+                <!-- Property cards will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Map Container -->
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </div>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-list"></i> العقارات
+    </button>
+    
+    <!-- Floating Add Button -->
+    <button class="floating-add-btn" onclick="openAddPropertyModal()" title="إضافة عقار جديد">
+        <i class="fas fa-plus"></i>
+    </button>
+    
+    <!-- Property Details Modal -->
+    <div class="modal" id="propertyModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('propertyModal')">×</button>
+            <div id="propertyDetails">
+                <!-- Property details will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Property Modal -->
+    <div class="modal" id="addPropertyModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('addPropertyModal')">×</button>
+            <h2 style="margin-bottom: 2rem; color: #333; text-align: center;">
+                <i class="fas fa-plus-circle"></i> إضافة عقار جديد
+            </h2>
+            <form id="addPropertyForm">
+                <div class="form-group">
+                    <label class="form-label">عنوان العقار</label>
+                    <input type="text" class="form-input" id="propertyTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع العقار</label>
+                    <select class="form-input" id="propertyType" required>
+                        <option value="apartment">شقة</option>
+                        <option value="house">منزل</option>
+                        <option value="land">أرض</option>
+                        <option value="shop">محل تجاري</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">السعر (دج)</label>
+                    <input type="number" class="form-input" id="propertyPrice" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المساحة (م²)</label>
+                    <input type="number" class="form-input" id="propertyArea" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">المدينة</label>
+                    <select class="form-input" id="propertyCity" required>
+                        <option value="الجزائر">الجزائر</option>
+                        <option value="وهران">وهران</option>
+                        <option value="قسنطينة">قسنطينة</option>
+                        <option value="عنابة">عنابة</option>
+                        <option value="سطيف">سطيف</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الوصف</label>
+                    <textarea class="form-input" id="propertyDescription" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">صور العقار</label>
+                    <label class="file-label" for="propertyImages">
+                        <i class="fas fa-upload"></i> اختر الصور
+                    </label>
+                    <input type="file" class="file-input" id="propertyImages" multiple accept="image/*">
+                    <div class="preview-container" id="imagePreview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">اختر الموقع على الخريطة</label>
+                    <p style="color: #666; font-size: 0.9rem;">انقر على الخريطة لتحديد الموقع</p>
+                    <div id="addPropertyMap" style="height: 300px; border-radius: 10px; margin-top: 0.5rem;"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    <i class="fas fa-check"></i> نشر العقار
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+            <h2 style="margin-bottom: 2rem; color: #333; text-align: center;">
+                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+            </h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="loginEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-input" id="loginPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 1rem;">
+                ليس لديك حساب؟ 
+                <a href="#" onclick="closeModal('loginModal'); openRegisterModal();" style="color: #667eea;">إنشاء حساب جديد</a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('registerModal')">×</button>
+            <h2 style="margin-bottom: 2rem; color: #333; text-align: center;">
+                <i class="fas fa-user-plus"></i> إنشاء حساب جديد
+            </h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <input type="text" class="form-input" id="registerName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="registerEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" id="registerPhone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع الحساب</label>
+                    <select class="form-input" id="registerType" required>
+                        <option value="buyer">مشتري</option>
+                        <option value="seller">بائع</option>
+                        <option value="agent">وسيط</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-input" id="registerPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تأكيد كلمة المرور</label>
+                    <input type="password" class="form-input" id="confirmPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-user-plus"></i> إنشاء الحساب
+                </button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 1rem;">
+                لديك حساب بالفعل؟ 
+                <a href="#" onclick="closeModal('registerModal'); openLoginModal();" style="color: #667eea;">تسجيل الدخول</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let map, addPropertyMap;
+        let markers = [];
+        let properties = [];
+        let users = [];
+        let currentUser = null;
+        let selectedLocation = null;
+        
+        // Property types in Arabic
+        const propertyTypes = {
+            apartment: 'شقة',
+            house: 'منزل',
+            land: 'أرض',
+            shop: 'محل تجاري'
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            loadData();
+            checkLogin();
+            setupEventListeners();
+            loadSampleProperties();
+        });
+        
+        // Initialize main map
+        function initMap() {
+            map = L.map('map').setView([36.7538, 3.0588], 6); // Algeria coordinates
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+        
+        // Load data from localStorage
+        function loadData() {
+            const storedProperties = localStorage.getItem('aqari_properties');
+            const storedUsers = localStorage.getItem('aqari_users');
+            const storedCurrentUser = localStorage.getItem('aqari_current_user');
+            
+            if (storedProperties) {
+                properties = JSON.parse(storedProperties);
+            }
+            
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            }
+            
+            if (storedCurrentUser) {
+                currentUser = JSON.parse(storedCurrentUser);
+                updateAuthUI();
+            }
+            
+            displayProperties();
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('aqari_properties', JSON.stringify(properties));
+            localStorage.setItem('aqari_users', JSON.stringify(users));
+            if (currentUser) {
+                localStorage.setItem('aqari_current_user', JSON.stringify(currentUser));
+            }
+        }
+        
+        // Check login status
+        function checkLogin() {
+            const storedUser = localStorage.getItem('aqari_current_user');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                updateAuthUI();
+            }
+        }
+        
+        // Update authentication UI
+        function updateAuthUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userInfo = document.getElementById('userInfo');
+            const userName = document.getElementById('userName');
+            
+            if (currentUser) {
+                authButtons.style.display = 'none';
+                userInfo.style.display = 'flex';
+                userName.textContent = `مرحبا، ${currentUser.name}`;
+            } else {
+                authButtons.style.display = 'flex';
+                userInfo.style.display = 'none';
+            }
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Image preview
+            document.getElementById('propertyImages').addEventListener('change', handleImagePreview);
+            
+            // Forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('addPropertyForm').addEventListener('submit', handleAddProperty);
+            
+            // Filter inputs
+            ['typeFilter', 'minPriceFilter', 'maxPriceFilter', 'cityFilter'].forEach(id => {
+                document.getElementById(id).addEventListener('change', applyFilters);
+                document.getElementById(id).addEventListener('input', applyFilters);
+            });
+        }
+        
+        // Load sample properties
+        function loadSampleProperties() {
+            if (properties.length === 0) {
+                const sampleProperties = [
+                    {
+                        id: 1,
+                        title: 'شقة رائعة في وسط الجزائر',
+                        type: 'apartment',
+                        price: 15000000,
+                        area: 120,
+                        city: 'الجزائر',
+                        description: 'شقة من 4 غرف في موقع متميز بوسط العاصمة، قريبة من جميع الخدمات',
+                        images: ['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400'],
+                        location: [36.7538, 3.0588],
+                        seller: {
+                            name: 'أحمد بن علي',
+                            phone: '0555123456',
+                            email: 'ahmed@example.com'
+                        },
+                        rating: 4.5,
+                        date: '2024-01-15'
+                    },
+                    {
+                        id: 2,
+                        title: 'منزل عائلي في وهران',
+                        type: 'house',
+                        price: 25000000,
+                        area: 200,
+                        city: 'وهران',
+                        description: 'منزل واسع مع حديقة، مثالي للعائلات الكبيرة',
+                        images: ['https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400'],
+                        location: [35.6969, -0.6331],
+                        seller: {
+                            name: 'فاطمة خالد',
+                            phone: '0666789123',
+                            email: 'fatima@example.com'
+                        },
+                        rating: 4.8,
+                        date: '2024-01-10'
+                    },
+                    {
+                        id: 3,
+                        title: 'أرض للبناء في سطيف',
+                        type: 'land',
+                        price: 8000000,
+                        area: 500,
+                        city: 'سطيف',
+                        description: 'أرض في منطقة هادئة، مناسبة لبناء منزل العائلة',
+                        images: ['https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400'],
+                        location: [36.1897, 5.4105],
+                        seller: {
+                            name: 'محمد رشيد',
+                            phone: '0777456789',
+                            email: 'mohamed@example.com'
+                        },
+                        rating: 4.2,
+                        date: '2024-01-08'
+                    },
+                    {
+                        id: 4,
+                        title: 'محل تجاري في قسنطينة',
+                        type: 'shop',
+                        price: 12000000,
+                        area: 80,
+                        city: 'قسنطينة',
+                        description: 'محل في شارع تجاري رئيسي، فرصة استثمارية ممتازة',
+                        images: ['https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'],
+                        location: [36.3650, 6.6147],
+                        seller: {
+                            name: 'سارة بوعلام',
+                            phone: '0888321654',
+                            email: 'sara@example.com'
+                        },
+                        rating: 4.6,
+                        date: '2024-01-05'
+                    }
+                ];
+                
+                properties = sampleProperties;
+                saveData();
+                displayProperties();
+            }
+        }
+        
+        // Display properties on map and in sidebar
+        function displayProperties() {
+            clearMarkers();
+            displayPropertiesInSidebar();
+            displayPropertiesOnMap();
+        }
+        
+        // Clear existing markers
+        function clearMarkers() {
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+        }
+        
+        // Display properties in sidebar
+        function displayPropertiesInSidebar() {
+            const propertiesList = document.getElementById('propertiesList');
+            propertiesList.innerHTML = '';
+            
+            if (properties.length === 0) {
+                propertiesList.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">لا توجد عقارات للعرض</p>';
+                return;
+            }
+            
+            properties.forEach(property => {
+                const card = createPropertyCard(property);
+                propertiesList.appendChild(card);
+            });
+        }
+        
+        // Create property card
+        function createPropertyCard(property) {
+            const card = document.createElement('div');
+            card.className = 'property-card';
+            card.onclick = () => showPropertyDetails(property);
+            
+            const stars = '★'.repeat(Math.floor(property.rating)) + '☆'.repeat(5 - Math.floor(property.rating));
+            
+            card.innerHTML = `
+                <img src="${property.images[0]}" alt="${property.title}" class="property-image">
+                <div class="property-title">${property.title}</div>
+                <div class="property-price">${formatPrice(property.price)} دج</div>
+                <div class="property-details">
+                    <i class="fas fa-map-marker-alt"></i> ${property.city} • 
+                    <i class="fas fa-expand-arrows-alt"></i> ${property.area} م²
+                </div>
+                <div class="property-rating">
+                    <span>${stars}</span>
+                    <span>(${property.rating})</span>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Display properties on map
+        function displayPropertiesOnMap() {
+            properties.forEach(property => {
+                const icon = getPropertyIcon(property.type);
+                const marker = L.marker(property.location, { icon }).addTo(map);
+                
+                const popupContent = `
+                    <div class="popup-title">${property.title}</div>
+                    <div class="popup-price">${formatPrice(property.price)} دج</div>
+                    <button class="popup-btn" onclick="showPropertyDetails(${JSON.stringify(property).replace(/"/g, '&quot;')})">
+                        عرض التفاصيل
+                    </button>
+                `;
+                
+                marker.bindPopup(popupContent);
+                markers.push(marker);
+            });
+        }
+        
+        // Get property icon based on type
+        function getPropertyIcon(type) {
+            const iconMap = {
+                apartment: '🏢',
+                house: '🏠',
+                land: '🌍',
+                shop: '🏪'
+            };
+            
+            return L.divIcon({
+                html: `<div style="background: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 3px solid #667eea; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">${iconMap[type]}</div>`,
+                className: 'custom-div-icon',
+                iconSize: [40, 40],
+                iconAnchor: [20, 20]
+            });
+        }
+        
+        // Format price with thousands separator
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        
+        // Show property details modal
+        function showPropertyDetails(property) {
+            const modal = document.getElementById('propertyModal');
+            const detailsContainer = document.getElementById('propertyDetails');
+            
+            const stars = '★'.repeat(Math.floor(property.rating)) + '☆'.repeat(5 - Math.floor(property.rating));
+            
+            detailsContainer.innerHTML = `
+                <h2 style="color: #333; margin-bottom: 1rem;">${property.title}</h2>
+                
+                <div class="image-gallery">
+                    ${property.images.map(img => `<img src="${img}" class="gallery-image" onclick="viewFullImage('${img}')">`).join('')}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">السعر</h4>
+                        <p style="font-size: 1.5rem; font-weight: bold;">${formatPrice(property.price)} دج</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">المساحة</h4>
+                        <p style="font-size: 1.5rem; font-weight: bold;">${property.area} م²</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">النوع</h4>
+                        <p style="font-size: 1.5rem; font-weight: bold;">${propertyTypes[property.type]}</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; text-align: center;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">التقييم</h4>
+                        <p style="font-size: 1.2rem;">${stars} (${property.rating})</p>
+                    </div>
+                </div>
+                
+                <div style="margin: 2rem 0;">
+                    <h4 style="color: #333; margin-bottom: 1rem;">الوصف</h4>
+                    <p style="line-height: 1.6; color: #666;">${property.description}</p>
+                </div>
+                
+                <div class="contact-info">
+                    <h4 style="color: #333; margin-bottom: 1rem;">بيانات البائع</h4>
+                    <div class="contact-item">
+                        <i class="fas fa-user" style="color: #667eea;"></i>
+                        <span>${property.seller.name}</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone" style="color: #667eea;"></i>
+                        <span>${property.seller.phone}</span>
+                        <a href="https://wa.me/213${property.seller.phone.substring(1)}" class="contact-btn" target="_blank">
+                            <i class="fab fa-whatsapp"></i> واتساب
+                        </a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope" style="color: #667eea;"></i>
+                        <span>${property.seller.email}</span>
+                        <a href="mailto:${property.seller.email}" class="contact-btn">
+                            <i class="fas fa-envelope"></i> إيميل
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="showPropertyOnMap(${JSON.stringify(property.location)})">
+                        <i class="fas fa-map-marker-alt"></i> إظهار على الخريطة
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareProperty(${property.id})">
+                        <i class="fas fa-share-alt"></i> مشاركة
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+        
+        // Show property on map
+        function showPropertyOnMap(location) {
+            closeModal('propertyModal');
+            map.setView(location, 15);
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const minPrice = parseInt(document.getElementById('minPriceFilter').value) || 0;
+            const maxPrice = parseInt(document.getElementById('maxPriceFilter').value) || Infinity;
+            const cityFilter = document.getElementById('cityFilter').value;
+            
+            const allProperties = JSON.parse(localStorage.getItem('aqari_properties')) || [];
+            
+            const filteredProperties = allProperties.filter(property => {
+                const matchesType = !typeFilter || property.type === typeFilter;
+                const matchesMinPrice = property.price >= minPrice;
+                const matchesMaxPrice = property.price <= maxPrice;
+                const matchesCity = !cityFilter || property.city === cityFilter;
+                
+                return matchesType && matchesMinPrice && matchesMaxPrice && matchesCity;
+            });
+            
+            properties = filteredProperties;
+            displayProperties();
+        }
+        
+        // Authentication functions
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+        
+        function openRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                updateAuthUI();
+                closeModal('loginModal');
+                alert('تم تسجيل الدخول بنجاح!');
+                saveData();
+            } else {
+                alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+            }
+        }
+        
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const type = document.getElementById('registerType').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('كلمة المرور وتأكيد كلمة المرور غير متطابقتان');
+                return;
+            }
+            
+            if (users.some(u => u.email === email)) {
+                alert('البريد الإلكتروني مستخدم بالفعل');
+                return;
+            }
+            
+            const newUser = {
+                id: users.length + 1,
+                name,
+                email,
+                phone,
+                type,
+                password,
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            updateAuthUI();
+            closeModal('registerModal');
+            alert('تم إنشاء الحساب بنجاح!');
+            saveData();
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('aqari_current_user');
+            updateAuthUI();
+            alert('تم تسجيل الخروج بنجاح');
+        }
+        
+        // Add property functions
+        function openAddPropertyModal() {
+            if (!currentUser) {
+                alert('يجب تسجيل الدخول أولاً لإضافة عقار');
+                openLoginModal();
+                return;
+            }
+            
+            document.getElementById('addPropertyModal').style.display = 'flex';
+            initAddPropertyMap();
+        }
+        
+        function initAddPropertyMap() {
+            if (addPropertyMap) {
+                addPropertyMap.remove();
+            }
+            
+            setTimeout(() => {
+                addPropertyMap = L.map('addPropertyMap').setView([36.7538, 3.0588], 6);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(addPropertyMap);
+                
+                let selectedMarker;
+                
+                addPropertyMap.on('click', function(e) {
+                    if (selectedMarker) {
+                        addPropertyMap.removeLayer(selectedMarker);
+                    }
+                    
+                    selectedMarker = L.marker(e.latlng).addTo(addPropertyMap);
+                    selectedLocation = [e.latlng.lat, e.latlng.lng];
+                });
+            }, 100);
+        }
+        
+        function handleImagePreview(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-image';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function handleAddProperty(e) {
+            e.preventDefault();
+            
+            if (!selectedLocation) {
+                alert('يرجى اختيار موقع العقار على الخريطة');
+                return;
+            }
+            
+            const title = document.getElementById('propertyTitle').value;
+            const type = document.getElementById('propertyType').value;
+            const price = parseInt(document.getElementById('propertyPrice').value);
+            const area = parseInt(document.getElementById('propertyArea').value);
+            const city = document.getElementById('propertyCity').value;
+            const description = document.getElementById('propertyDescription').value;
+            
+            // Handle images (in a real app, these would be uploaded to a server)
+            const images = Array.from(document.getElementById('propertyImages').files).map(file => {
+                return URL.createObjectURL(file);
+            });
+            
+            if (images.length === 0) {
+                images.push('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400');
+            }
+            
+            const newProperty = {
+                id: properties.length + 1,
+                title,
+                type,
+                price,
+                area,
+                city,
+                description,
+                images,
+                location: selectedLocation,
+                seller: {
+                    name: currentUser.name,
+                    phone: currentUser.phone,
+                    email: currentUser.email
+                },
+                rating: 4.0,
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            properties.push(newProperty);
+            saveData();
+            displayProperties();
+            closeModal('addPropertyModal');
+            alert('تم إضافة العقار بنجاح!');
+            
+            // Reset form
+            document.getElementById('addPropertyForm').reset();
+            document.getElementById('imagePreview').innerHTML = '';
+            selectedLocation = null;
+        }
+        
+        // Utility functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+        
+        function viewFullImage(imageSrc) {
+            window.open(imageSrc, '_blank');
+        }
+        
+        function shareProperty(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (property) {
+                const shareText = `${property.title} - ${formatPrice(property.price)} دج`;
+                const shareUrl = window.location.href;
+                
+                if (navigator.share) {
+                    navigator.share({
+                        title: shareText,
+                        url: shareUrl
+                    });
+                } else {
+                    // Fallback to clipboard
+                    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+                    alert('تم نسخ رابط العقار');
+                }
+            }
+        }
+        
+        // Initialize tooltips and animations
+        function initAnimations() {
+            // Add scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe property cards
+            document.querySelectorAll('.property-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+                observer.observe(card);
+            });
+        }
+        
+        // Call animations after properties are loaded
+        setTimeout(initAnimations, 1000);
+    </script>
+</body>
+</html>
