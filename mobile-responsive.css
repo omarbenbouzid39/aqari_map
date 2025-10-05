@@ -1,0 +1,519 @@
+/* تحسينات متقدمة للأجهزة المحمولة */
+
+/* تحسينات عامة للموبايل */
+@media (max-width: 768px) {
+    /* منع التكبير غير المرغوب */
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+
+    /* تحسين Header للموبايل */
+    .header {
+        padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+    }
+
+    .logo {
+        font-size: 1.3rem;
+    }
+
+    .auth-section {
+        order: 3;
+        width: 100%;
+        margin-top: 0.5rem;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* تحسين البحث على الخريطة */
+    .map-search-overlay {
+        top: 120px;
+        left: 10px;
+        right: 10px;
+        transform: none;
+    }
+
+    .map-search-container {
+        width: 100%;
+        max-width: none;
+        padding: 0.8rem 1rem;
+        border-radius: 30px;
+    }
+
+    .map-search-input {
+        font-size: 0.9rem;
+    }
+
+    .map-search-btn {
+        padding: 0.6rem 1rem;
+    }
+
+    /* Sidebar للموبايل - تحسين محدث */
+    .sidebar {
+        width: 100%;
+        height: 50vh;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        padding: 1rem;
+        padding-top: 3rem;
+        transform: translateY(calc(100% - 60px));
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 25px 25px 0 0;
+        box-shadow: 0 -5px 30px rgba(0,0,0,0.3);
+        z-index: 300;
+        max-height: 85vh;
+    }
+
+    .sidebar::before {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 5px;
+        background: #ccc;
+        border-radius: 10px;
+    }
+
+    .sidebar.open {
+        transform: translateY(0);
+    }
+
+    /* إخفاء زر toggle للموبايل */
+    .sidebar-toggle {
+        display: none;
+    }
+
+    /* زر toggle للموبايل */
+    .mobile-toggle {
+        display: flex !important;
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        z-index: 250;
+        font-weight: bold;
+        color: #667eea;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .mobile-toggle:active {
+        transform: translateX(-50%) scale(0.95);
+    }
+
+    /* تحسين الفلاتر */
+    .filters {
+        margin-bottom: 1rem;
+    }
+
+    .filters h3 {
+        font-size: 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .filter-group {
+        margin-bottom: 1rem;
+    }
+
+    .filter-label {
+        font-size: 0.85rem;
+    }
+
+    .filter-input {
+        padding: 0.6rem;
+        font-size: 0.9rem;
+    }
+
+    /* تحسين قائمة العقارات */
+    .properties-list {
+        max-height: calc(85vh - 380px);
+        padding-right: 0.25rem;
+    }
+
+    .property-card {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+        border-radius: 12px;
+    }
+
+    .property-image {
+        height: 120px;
+        margin-bottom: 0.75rem;
+    }
+
+    .property-title {
+        font-size: 1rem;
+    }
+
+    .property-price {
+        font-size: 1.1rem;
+    }
+
+    .property-details {
+        font-size: 0.85rem;
+    }
+
+    /* أدوات التحكم بالخريطة */
+    .map-controls {
+        top: 200px;
+        left: 10px;
+        gap: 0.6rem;
+    }
+
+    .map-control-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+        padding: 0.75rem;
+    }
+
+    /* زر الإضافة العائم */
+    .floating-add-btn {
+        bottom: 80px;
+        left: auto;
+        right: 15px;
+        width: 55px;
+        height: 55px;
+        font-size: 1.3rem;
+    }
+
+    /* Modal للموبايل */
+    .modal-content {
+        width: 95%;
+        max-width: none;
+        padding: 1.5rem;
+        max-height: 85vh;
+        border-radius: 15px;
+    }
+
+    .modal-close {
+        width: 35px;
+        height: 35px;
+        font-size: 1.1rem;
+    }
+
+    /* Form للموبايل */
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-input {
+        padding: 0.65rem;
+        font-size: 0.95rem;
+        border-radius: 8px;
+    }
+
+    textarea.form-input {
+        min-height: 100px;
+    }
+
+    /* خريطة إضافة العقار */
+    #addPropertyMap {
+        height: 200px !important;
+        border-radius: 8px;
+    }
+
+    /* معرض الصور */
+    .image-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+
+    .gallery-image {
+        height: 120px;
+    }
+
+    /* معلومات الاتصال */
+    .contact-info {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+    .contact-item {
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .contact-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+
+    /* معاينة الصور */
+    .preview-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .preview-image {
+        width: 80px;
+        height: 80px;
+    }
+
+    /* Footer */
+    .footer {
+        font-size: 0.75rem;
+        padding: 8px;
+    }
+
+    /* تحسين اقتراحات البحث */
+    .search-suggestions {
+        max-height: 200px;
+        font-size: 0.9rem;
+    }
+
+    .search-suggestion {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* أجهزة صغيرة جداً */
+@media (max-width: 375px) {
+    .header {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .logo {
+        font-size: 1.1rem;
+    }
+
+    .btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    .map-search-container {
+        padding: 0.6rem 0.8rem;
+    }
+
+    .sidebar {
+        height: 55vh;
+    }
+
+    .properties-list {
+        max-height: calc(85vh - 350px);
+    }
+
+    .property-card {
+        padding: 0.6rem;
+    }
+
+    .property-image {
+        height: 100px;
+    }
+
+    .floating-add-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+
+    .map-control-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+}
+
+/* أجهزة Landscape (أفقي) */
+@media (max-width: 768px) and (orientation: landscape) {
+    .sidebar {
+        height: 70vh;
+        max-height: 90vh;
+    }
+
+    .properties-list {
+        max-height: calc(90vh - 350px);
+    }
+
+    .map-search-overlay {
+        top: 100px;
+    }
+
+    .map-controls {
+        top: 170px;
+    }
+}
+
+/* أجهزة Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar {
+        width: 350px;
+    }
+
+    .map-search-container {
+        width: 450px;
+    }
+
+    .header {
+        padding: 1rem 1.5rem;
+    }
+
+    .property-card {
+        padding: 0.9rem;
+    }
+}
+
+/* تحسينات للمس */
+@media (hover: none) and (pointer: coarse) {
+    /* زيادة حجم عناصر اللمس */
+    .btn,
+    .map-control-btn,
+    .property-card,
+    .filter-input,
+    .form-input {
+        min-height: 44px;
+    }
+
+    /* تحسين التفاعل */
+    .property-card:active {
+        transform: scale(0.98);
+        transition: transform 0.1s;
+    }
+
+    .btn:active {
+        transform: scale(0.95);
+    }
+
+    /* إلغاء تأثيرات hover */
+    .property-card:hover {
+        transform: none;
+    }
+
+    .btn:hover {
+        transform: none;
+    }
+
+    /* تحسين النقر على الخريطة */
+    .leaflet-container {
+        touch-action: pan-x pan-y;
+    }
+}
+
+/* تحسينات لـ iOS */
+@supports (-webkit-touch-callout: none) {
+    /* إصلاح مشاكل Safari على iOS */
+    body {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sidebar {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .properties-list {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* إصلاح ارتفاع viewport */
+    .sidebar {
+        height: 50vh;
+        height: 50dvh; /* Dynamic Viewport Height */
+    }
+
+    /* إصلاح مشكلة الـ input zoom */
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="password"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* تحسينات للوضع الداكن على الموبايل */
+@media (prefers-color-scheme: dark) and (max-width: 768px) {
+    .sidebar {
+        background: rgba(30, 30, 30, 0.95);
+    }
+
+    .property-card {
+        background: rgba(40, 40, 40, 0.9);
+        color: #e0e0e0;
+    }
+
+    .filter-input,
+    .form-input {
+        background: rgba(50, 50, 50, 0.8);
+        color: #e0e0e0;
+        border-color: #555;
+    }
+}
+
+/* تحسينات إمكانية الوصول للموبايل */
+@media (max-width: 768px) {
+    /* زيادة التباين */
+    *:focus {
+        outline: 3px solid #667eea;
+        outline-offset: 2px;
+    }
+
+    /* تحسين قابلية القراءة */
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* حل مشكلة الكيبورد على الموبايل */
+@media (max-width: 768px) {
+    /* عندما يظهر الكيبورد */
+    .modal-content:has(input:focus),
+    .modal-content:has(textarea:focus) {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    /* تحسين position للـ modals عند ظهور الكيبورد */
+    .modal {
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+}
+
+/* تحسين الأداء على الموبايل */
+@media (max-width: 768px) {
+    /* تقليل الظلال */
+    .property-card,
+    .sidebar,
+    .map-search-container {
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    /* تبسيط الانتقالات */
+    * {
+        transition-duration: 0.2s !important;
+    }
+
+    /* تحسين الرسوم المتحركة */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "aqari-mob",
+  "version": "1.0.0",
+  "description": "منصة عقارية رقمية متطورة للجزائر - Real estate platform for Algeria",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve -l 8000 .",
+    "build": "echo 'No build step required for static site'",
+    "test": "echo 'Tests not yet implemented'"
+  },
+  "keywords": [
+    "real-estate",
+    "algeria",
+    "property",
+    "map",
+    "عقارات",
+    "الجزائر",
+    "PWA"
+  ],
+  "author": {
+    "name": "عمر بن بوزيد",
+    "email": "omar@example.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/aqari-mob.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/aqari-mob/issues"
+  },
+  "homepage": "https://aqari-mob.dz",
+  "dependencies": {},
+  "devDependencies": {
+    "serve": "^14.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

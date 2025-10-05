@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعدة - عقاري موب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .help-item {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .help-item:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .help-item h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .help-item p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .step-by-step {
+            background: #fff;
+            border-right: 4px solid #667eea;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .step-by-step .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-left: 1rem;
+            font-weight: bold;
+        }
+
+        .video-tutorial {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .video-tutorial i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .faq {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .faq:hover {
+            border-color: #667eea;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .faq-answer {
+            display: none;
+            color: #666;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .faq.active .faq-answer {
+            display: block;
+        }
+
+        .faq.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-question i {
+            color: #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tip-box {
+            background: #fff3cd;
+            border-right: 4px solid #ffc107;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .tip-box i {
+            color: #ffc107;
+            margin-left: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-question-circle"></i> مركز المساعدة</h1>
+
+        <!-- دليل البدء السريع -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-rocket"></i>
+                دليل البدء السريع
+            </h2>
+
+            <div class="step-by-step">
+                <span class="step-number">1</span>
+                <strong>إنشاء حساب:</strong> انقر على "حساب جديد" وأدخل بياناتك الأساسية
+            </div>
+
+            <div class="step-by-step">
+                <span class="step-number">2</span>
+                <strong>البحث عن عقار:</strong> استخدم شريط البحث أو الفلاتر للعثور على عقارك المثالي
+            </div>
+
+            <div class="step-by-step">
+                <span class="step-number">3</span>
+                <strong>عرض التفاصيل:</strong> انقر على أي عقار لمشاهدة التفاصيل الكاملة
+            </div>
+
+            <div class="step-by-step">
+                <span class="step-number">4</span>
+                <strong>التواصل:</strong> استخدم زر WhatsApp أو الإيميل للتواصل مع البائع
+            </div>
+        </div>
+
+        <!-- كيفية البحث -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-search"></i>
+                كيفية البحث عن عقار
+            </h2>
+
+            <div class="help-item">
+                <h3><i class="fas fa-map-marker-alt"></i> البحث الجغرافي</h3>
+                <p>استخدم شريط البحث في أعلى الخريطة للبحث عن منطقة أو مدينة معينة. يمكنك أيضاً النقر مباشرة على الخريطة لاستكشاف العقارات في منطقة محددة.</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-filter"></i> استخدام الفلاتر</h3>
+                <p>استخدم الفلاتر في الشريط الجانبي لتحديد نوع العقار، نطاق السعر، المساحة، والمدينة. اضغط على "تطبيق الفلترة" لرؤية النتائج.</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-crosshairs"></i> تحديد موقعك</h3>
+                <p>انقر على زر الموقع في أدوات الخريطة للعثور على عقارات قريبة منك.</p>
+            </div>
+
+            <div class="tip-box">
+                <i class="fas fa-lightbulb"></i>
+                <strong>نصيحة:</strong> يمكنك الجمع بين البحث الجغرافي والفلاتر للحصول على نتائج أكثر دقة.
+            </div>
+        </div>
+
+        <!-- إضافة عقار -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-plus-circle"></i>
+                كيفية إضافة عقار
+            </h2>
+
+            <div class="help-item">
+                <h3>الخطوة الأولى: تسجيل الدخول</h3>
+                <p>يجب أن تكون مسجلاً كبائع أو وسيط لإضافة عقارات. إذا لم يكن لديك حساب، قم بإنشاء واحد واختر نوع الحساب المناسب.</p>
+            </div>
+
+            <div class="help-item">
+                <h3>الخطوة الثانية: ملء التفاصيل</h3>
+                <p>انقر على زر "+" العائم وأدخل تفاصيل العقار: العنوان، النوع، السعر، المساحة، المدينة، والوصف.</p>
+            </div>
+
+            <div class="help-item">
+                <h3>الخطوة الثالثة: إضافة الصور</h3>
+                <p>أضف صوراً واضحة للعقار (يُفضل 5-10 صور). الصور عالية الجودة تزيد من فرص البيع.</p>
+            </div>
+
+            <div class="help-item">
+                <h3>الخطوة الرابعة: تحديد الموقع</h3>
+                <p>انقر على الخريطة لتحديد الموقع الدقيق للعقار. هذا يساعد المشترين في العثور عليه بسهولة.</p>
+            </div>
+
+            <div class="tip-box">
+                <i class="fas fa-lightbulb"></i>
+                <strong>نصيحة:</strong> كلما كانت المعلومات أكثر تفصيلاً والصور أوضح، زادت فرص نجاح البيع.
+            </div>
+        </div>
+
+        <!-- الميزات المتقدمة -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-star"></i>
+                الميزات المتقدمة
+            </h2>
+
+            <div class="help-item">
+                <h3><i class="fas fa-heart"></i> المفضلة</h3>
+                <p>أضف العقارات التي تعجبك إلى قائمة المفضلة للوصول إليها بسرعة لاحقاً.</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-balance-scale"></i> المقارنة</h3>
+                <p>قارن حتى 3 عقارات جنباً إلى جنب لمساعدتك في اتخاذ القرار الأفضل.</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-chart-bar"></i> الإحصائيات</h3>
+                <p>اعرض إحصائيات السوق لفهم متوسط الأسعار والاتجاهات.</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-bell"></i> التنبيهات</h3>
+                <p>أنشئ تنبيهات مخصصة للحصول على إشعار عند إضافة عقارات تطابق معاييرك.</p>
+            </div>
+        </div>
+
+        <!-- الأسئلة الشائعة -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-comments"></i>
+                الأسئلة الشائعة
+            </h2>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>هل التسجيل في الموقع مجاني؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    نعم، التسجيل والاستخدام مجاني تماماً. يمكنك البحث عن العقارات وإضافتها دون أي رسوم.
+                </div>
+            </div>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>كيف أتواصل مع البائع؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    عند عرض تفاصيل العقار، ستجد أزرار للتواصل عبر WhatsApp أو البريد الإلكتروني. انقر على الزر المفضل لديك للتواصل مباشرة مع البائع.
+                </div>
+            </div>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>هل يمكنني استخدام الموقع على الهاتف؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    نعم، الموقع متوافق تماماً مع الهواتف الذكية والأجهزة اللوحية. يمكنك أيضاً تثبيته كتطبيق على جهازك.
+                </div>
+            </div>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>كيف أحذف عقاراً قمت بنشره؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    يمكنك حذف عقاراتك من خلال صفحة "عقاراتي" في حسابك. انقر على العقار ثم اختر خيار الحذف.
+                </div>
+            </div>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>هل بياناتي آمنة؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    نعم، جميع بياناتك محفوظة بشكل آمن ومشفر. نحن لا نشارك معلوماتك مع أي جهة خارجية.
+                </div>
+            </div>
+
+            <div class="faq" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>كم عدد الصور التي يمكنني رفعها؟</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    يمكنك رفع حتى 10 صور لكل عقار. ننصح برفع صور عالية الجودة تُظهر العقار من زوايا مختلفة.
+                </div>
+            </div>
+        </div>
+
+        <!-- فيديوهات تعليمية -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-video"></i>
+                فيديوهات تعليمية
+            </h2>
+
+            <div class="video-tutorial">
+                <i class="fas fa-play-circle"></i>
+                <h3>شاهد الفيديوهات التعليمية</h3>
+                <p>قريباً: سنضيف فيديوهات تعليمية لشرح جميع ميزات الموقع</p>
+            </div>
+        </div>
+
+        <!-- التواصل مع الدعم -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-headset"></i>
+                تواصل معنا
+            </h2>
+
+            <div class="help-item">
+                <h3><i class="fas fa-envelope"></i> البريد الإلكتروني</h3>
+                <p>support@aqari-mob.dz</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fab fa-whatsapp"></i> WhatsApp</h3>
+                <p>+213 555 123 456</p>
+            </div>
+
+            <div class="help-item">
+                <h3><i class="fas fa-clock"></i> ساعات العمل</h3>
+                <p>السبت - الخميس: 9:00 صباحاً - 6:00 مساءً</p>
+            </div>
+        </div>
+
+        <a href="index.html" class="back-btn">
+            <i class="fas fa-arrow-right"></i>
+            العودة للصفحة الرئيسية
+        </a>
+    </div>
+
+    <script>
+        function toggleFaq(element) {
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

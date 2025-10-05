@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>عقاري موب - منصة العقارات الرقمية</title>
-    
+    <link rel="manifest" href="/aqari_map/manifest.json">
+    <meta name="theme-color" content="#667eea">
+
     <!-- External Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="advanced-styles.css">
+    <link rel="stylesheet" href="mobile-responsive.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
     
     <style>
@@ -24,6 +28,7 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             color: #333;
+            overflow: hidden;
         }
         
         .container {
@@ -96,16 +101,189 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
+
+        /* Map Container */
+        .map-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Map Search Overlay */
+        .map-search-overlay {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 500;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .map-search-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            pointer-events: all;
+            width: 500px;
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .map-search-container:hover {
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+            transform: translateY(-2px);
+        }
+
+        .map-search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 1rem;
+            padding: 0.5rem;
+            color: #333;
+        }
+
+        .map-search-input::placeholder {
+            color: #888;
+        }
+
+        .map-search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 50px;
+        }
+
+        .map-search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Search suggestions */
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            animation: slideDown 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .search-suggestion {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            color: #333;
+        }
+
+        .search-suggestion:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            transform: translateX(-3px);
+        }
+
+        .search-suggestion:last-child {
+            border-bottom: none;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .search-suggestion:first-child {
+            border-radius: 20px 20px 0 0;
+        }
+
+        /* Map Controls */
+        .map-controls {
+            position: fixed;
+            top: 200px;
+            left: 20px;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .map-control-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            color: #667eea;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .map-control-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+        }
+
+        .map-control-btn.active {
+            background: #667eea;
+            color: white;
+        }
         
         /* Sidebar */
         .sidebar {
-            width: 350px;
+            width: 400px;
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(15px);
             padding: 6rem 1.5rem 1.5rem;
             overflow-y: auto;
-            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            box-shadow: 2px 0 20px rgba(0,0,0,0.2);
             z-index: 100;
+            position: relative;
+            max-height: 100vh;
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
         }
         
         .filters {
@@ -139,12 +317,14 @@
         
         /* Property Cards */
         .properties-list {
-            max-height: calc(100vh - 400px);
+            max-height: calc(100vh - 450px);
             overflow-y: auto;
+            padding-right: 0.5rem;
         }
         
         .property-card {
-            background: white;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
             border-radius: 15px;
             padding: 1rem;
             margin-bottom: 1rem;
@@ -153,6 +333,7 @@
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            border: 2px solid transparent;
         }
         
         .property-card::before {
@@ -166,8 +347,17 @@
         }
         
         .property-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateY(-5px) translateZ(0);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .property-card.highlighted {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
         }
         
         .property-image {
@@ -203,18 +393,6 @@
             align-items: center;
             gap: 0.5rem;
             color: #ffc107;
-        }
-        
-        /* Map */
-        .map-container {
-            flex: 1;
-            position: relative;
-            margin-top: 80px;
-        }
-        
-        #map {
-            width: 100%;
-            height: calc(100vh - 80px);
         }
         
         /* Modal */
@@ -409,34 +587,97 @@
             transform: scale(1.1);
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
         }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 500;
+            transition: all 0.3s ease;
+            color: #667eea;
+        }
+
+        .sidebar-toggle:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(100%);
+        }
         
         /* Responsive */
         @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
+            .map-search-overlay {
+                left: 50%;
+                transform: translateX(-50%);
+                top: 80px;
             }
-            
+
+            .map-search-container {
+                width: calc(100vw - 40px);
+                max-width: 400px;
+                padding: 1rem 1.5rem;
+            }
+
             .sidebar {
                 width: 100%;
-                height: 50vh;
+                height: 60vh;
                 position: fixed;
                 bottom: 0;
                 left: 0;
-                transform: translateY(calc(100% - 60px));
+                transform: translateY(calc(100% - 80px));
                 transition: transform 0.3s ease;
                 border-radius: 20px 20px 0 0;
+                z-index: 200;
             }
             
             .sidebar.open {
                 transform: translateY(0);
             }
+
+            .sidebar-toggle {
+                display: none;
+            }
             
-            .map-container {
-                margin-top: 80px;
+            .map-controls {
+                top: 160px;
+                left: 10px;
             }
             
             .floating-add-btn {
                 bottom: 70px;
+                right: 1rem;
+                left: auto;
+            }
+
+            /* Mobile Toggle */
+            .mobile-toggle {
+                display: block;
+                position: fixed;
+                bottom: 10px;
+                right: 50%;
+                transform: translateX(50%);
+                background: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                z-index: 1001;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-toggle {
+                display: none;
             }
         }
         
@@ -468,64 +709,114 @@
             cursor: pointer;
             font-size: 0.9rem;
         }
-        
-        /* Mobile Toggle */
-        .mobile-toggle {
-            display: none;
-            position: fixed;
-            bottom: 10px;
-            right: 50%;
-            transform: translateX(50%);
-            background: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            z-index: 1001;
+
+        /* Leaflet overrides */
+        .leaflet-container {
+            cursor: grab;
         }
         
-        @media (max-width: 768px) {
-            .mobile-toggle {
-                display: block;
-            }
+        .leaflet-container:active {
+            cursor: grabbing;
+        }
+
+        .leaflet-control-container {
+            pointer-events: none;
+        }
+        
+        .leaflet-control {
+            pointer-events: auto;
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 10px;
+            background: rgba(248, 248, 248, 0.95);
+            backdrop-filter: blur(10px);
+            color: #333;
+            font-size: 0.9rem;
+            z-index: 50;
         }
     </style>
 </head>
-<!-- Footer -->
-<footer style="text-align: center; padding: 10px; background: #f8f8f8; color: #333; font-size: 0.9rem; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;">
-    © 2025 جميع الحقوق محفوظة - عقاري موب | عمر بن بوزيد
-</footer>
 
 <body>
     <!-- Header -->
     <header class="header">
-        <a href="#" class="logo">
-    <i class="fas fa-home"></i> عقاري موب 
-    <span style="color: green; font-size: 0.9rem; font-weight: bold; margin-right: 0.001px;">
-        Demo
-    </span>
-</a>
-
-
+        <a href="index.html" class="logo">
+            <i class="fas fa-home"></i> عقاري موب 
+            <span style="color: green; font-size: 0.9rem; font-weight: bold; margin-right: 0.001px;">
+                Demo
+            </span>
+        </a>
         
-        <div class="auth-section">
-            <div class="user-info" id="userInfo" style="display: none;">
-                <span id="userName">مرحبا، المستخدم</span>
-                <button class="btn btn-secondary" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i> خروج
-                </button>
-            </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <!-- زر المساعدة -->
+            <a href="help.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;" title="المساعدة">
+                <i class="fas fa-question-circle"></i> مساعدة
+            </a>
             
-            <div class="auth-buttons" id="authButtons">
-                <button class="btn btn-secondary" onclick="openLoginModal()">
-                    <i class="fas fa-sign-in-alt"></i> دخول
-                </button>
-                <button class="btn btn-primary" onclick="openRegisterModal()">
-                    <i class="fas fa-user-plus"></i> حساب جديد
-                </button>
+            <!-- زر الإحصائيات -->
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;" onclick="showStatisticsModal()" title="الإحصائيات">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+            
+            <div class="auth-section">
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <a href="account.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;" title="حسابي">
+                        <i class="fas fa-user-circle"></i>
+                    </a>
+                    <span id="userName">مرحباً، المستخدم</span>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </button>
+                </div>
+                
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-secondary" onclick="openLoginModal()">
+                        <i class="fas fa-sign-in-alt"></i> دخول
+                    </button>
+                    <button class="btn btn-primary" onclick="openRegisterModal()">
+                        <i class="fas fa-user-plus"></i> حساب جديد
+                    </button>
+                </div>
             </div>
         </div>
     </header>
+
+    <!-- Map Container (Background) -->
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+
+    <!-- Map Search Overlay -->
+    <div class="map-search-overlay">
+        <div class="map-search-container">
+            <i class="fas fa-search" style="color: #667eea;"></i>
+            <input type="text" class="map-search-input" id="mapSearchInput" placeholder="ابحث عن منطقة، مدينة، أو عنوان...">
+            <button class="map-search-btn" onclick="searchOnMap()">
+                <i class="fas fa-search"></i>
+            </button>
+            <div class="search-suggestions" id="searchSuggestions"></div>
+        </div>
+    </div>
+
+    <!-- Map Controls -->
+    <div class="map-controls">
+        <button class="map-control-btn" onclick="centerMapOnUser()" title="موقعي">
+            <i class="fas fa-crosshairs"></i>
+        </button>
+        <button class="map-control-btn" onclick="toggleMapView()" title="عرض الخريطة">
+            <i class="fas fa-layer-group"></i>
+        </button>
+        <button class="map-control-btn" onclick="toggleHeatmap()" title="خريطة الكثافة">
+            <i class="fas fa-fire"></i>
+        </button>
+    </div>
     
     <div class="container">
         <!-- Sidebar -->
@@ -558,71 +849,14 @@
                 
                 <div class="filter-group">
                     <label class="filter-label">المدينة</label>
-                    
-                       
-                            <select class="filter-input" id="cityFilter">
-    <option value="">جميع الولايات</option>
-    <option value="أدرار">أدرار</option>
-    <option value="الشلف">الشلف</option>
-    <option value="الأغواط">الأغواط</option>
-    <option value="أم البواقي">أم البواقي</option>
-    <option value="باتنة">باتنة</option>
-    <option value="بجاية">بجاية</option>
-    <option value="بسكرة">بسكرة</option>
-    <option value="بشار">بشار</option>
-    <option value="البليدة">البليدة</option>
-    <option value="البويرة">البويرة</option>
-    <option value="تمنراست">تمنراست</option>
-    <option value="تبسة">تبسة</option>
-    <option value="تلمسان">تلمسان</option>
-    <option value="تيارت">تيارت</option>
-    <option value="تيزي وزو">تيزي وزو</option>
-    <option value="الجزائر">الجزائر</option>
-    <option value="الجلفة">الجلفة</option>
-    <option value="جيجل">جيجل</option>
-    <option value="سطيف">سطيف</option>
-    <option value="سعيدة">سعيدة</option>
-    <option value="سكيكدة">سكيكدة</option>
-    <option value="سيدي بلعباس">سيدي بلعباس</option>
-    <option value="عنابة">عنابة</option>
-    <option value="قالمة">قالمة</option>
-    <option value="قسنطينة">قسنطينة</option>
-    <option value="المدية">المدية</option>
-    <option value="مستغانم">مستغانم</option>
-    <option value="المسيلة">المسيلة</option>
-    <option value="معسكر">معسكر</option>
-    <option value="ورقلة">ورقلة</option>
-    <option value="وهران">وهران</option>
-    <option value="البيض">البيض</option>
-    <option value="إليزي">إليزي</option>
-    <option value="برج بوعريريج">برج بوعريريج</option>
-    <option value="بومرداس">بومرداس</option>
-    <option value="الطارف">الطارف</option>
-    <option value="تندوف">تندوف</option>
-    <option value="تيسمسيلت">تيسمسيلت</option>
-    <option value="الوادي">الوادي</option>
-    <option value="خنشلة">خنشلة</option>
-    <option value="سوق أهراس">سوق أهراس</option>
-    <option value="تيبازة">تيبازة</option>
-    <option value="ميلة">ميلة</option>
-    <option value="عين الدفلى">عين الدفلى</option>
-    <option value="النعامة">النعامة</option>
-    <option value="عين تموشنت">عين تموشنت</option>
-    <option value="غرداية">غرداية</option>
-    <option value="غليزان">غليزان</option>
-    <option value="تيميمون">تيميمون</option>
-    <option value="برج باجي مختار">برج باجي مختار</option>
-    <option value="أولاد جلال">أولاد جلال</option>
-    <option value="بني عباس">بني عباس</option>
-    <option value="إن صالح">إن صالح</option>
-    <option value="إن قزام">إن قزام</option>
-    <option value="تقرت">تقرت</option>
-    <option value="جانت">جانت</option>
-    <option value="المغير">المغير</option>
-    <option value="المنيعة">المنيعة</option>
-</select>
-
-
+                    <select class="filter-input" id="cityFilter">
+                        <option value="">جميع الولايات</option>
+                        <option value="الجزائر">الجزائر</option>
+                        <option value="وهران">وهران</option>
+                        <option value="قسنطينة">قسنطينة</option>
+                        <option value="عنابة">عنابة</option>
+                        <option value="سطيف">سطيف</option>
+                    </select>
                 </div>
                 
                 <button class="btn btn-primary" style="width: 100%;" onclick="applyFilters()">
@@ -634,15 +868,15 @@
                 <!-- Property cards will be populated here -->
             </div>
         </div>
-        
-        <!-- Map Container -->
-        <div class="map-container">
-            <div id="map"></div>
-        </div>
+
+        <!-- Sidebar Toggle Button -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+            <i class="fas fa-chevron-right"></i>
+        </button>
     </div>
     
     <!-- Mobile Toggle Button -->
-    <button class="mobile-toggle" onclick="toggleSidebar()">
+    <button class="mobile-toggle" onclick="toggleSidebarMobile()">
         <i class="fas fa-list"></i> العقارات
     </button>
     
@@ -816,6 +1050,20 @@
         </div>
     </div>
 
+    <!-- Footer -->
+    <footer class="footer">
+        © 2025 جميع الحقوق محفوظة - عقاري موب | عمر بن بوزيد
+    </footer>
+
+    <!-- ملفات JavaScript الإضافية - بالترتيب الصحيح -->
+    <script src="config.js"></script>
+    <script src="utils.js"></script>
+    <script src="database.js"></script>
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="advanced-features.js"></script>
+    <script src="mobile-enhancements.js"></script>
+
     <script>
         // Global variables
         let map, addPropertyMap;
@@ -824,6 +1072,9 @@
         let users = [];
         let currentUser = null;
         let selectedLocation = null;
+        let searchMarker = null;
+        let currentMapView = 'streets';
+        let heatmapEnabled = false;
         
         // Property types in Arabic
         const propertyTypes = {
@@ -832,66 +1083,334 @@
             land: 'أرض',
             shop: 'محل تجاري'
         };
+
+        // Algerian cities with coordinates
+        const algerianCities = {
+            'الجزائر': [36.7538, 3.0588],
+            'وهران': [35.6969, -0.6331],
+            'قسنطينة': [36.3650, 6.6147],
+            'عنابة': [36.9000, 7.7667],
+            'سطيف': [36.1897, 5.4105]
+        };
         
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
-            initMap();
-            loadData();
-            checkLogin();
-            setupEventListeners();
-            loadSampleProperties();
+            setTimeout(() => {
+                initMap();
+                loadData();
+                checkLogin();
+                setupEventListeners();
+                loadSampleProperties();
+                setupMapSearch();
+            }, 100);
         });
         
         // Initialize main map
         function initMap() {
-            map = L.map('map').setView([36.7538, 3.0588], 6); // Algeria coordinates
+            try {
+                if (map) {
+                    map.remove();
+                }
+                
+                map = L.map('map', {
+                    zoomControl: true,
+                    scrollWheelZoom: true,
+                    dragging: true,
+                    touchZoom: true,
+                    doubleClickZoom: true,
+                    boxZoom: true,
+                    keyboard: true,
+                    tap: true,
+                    tapTolerance: 15,
+                    worldCopyJump: false,
+                    closePopupOnClick: true,
+                    bounceAtZoomLimits: true,
+                    wheelPxPerZoomLevel: 60,
+                    zoomSnap: 0.25,
+                    zoomDelta: 0.25
+                }).setView([36.7538, 3.0588], 6);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19,
+                    minZoom: 3
+                }).addTo(map);
+
+                map.zoomControl.setPosition('bottomright');
+                
+                console.log('Map initialized successfully');
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+        }
+
+        // Setup map search functionality
+        function setupMapSearch() {
+            const searchInput = document.getElementById('mapSearchInput');
+            const suggestions = document.getElementById('searchSuggestions');
             
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
-            }).addTo(map);
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase().trim();
+                
+                if (query.length < 2) {
+                    suggestions.style.display = 'none';
+                    return;
+                }
+
+                const matches = Object.keys(algerianCities).filter(city => 
+                    city.includes(query) || 
+                    properties.some(p => p.city.includes(query) || p.title.toLowerCase().includes(query))
+                );
+
+                if (matches.length > 0) {
+                    suggestions.innerHTML = matches.slice(0, 5).map(match => 
+                        `<div class="search-suggestion" onclick="selectSearchSuggestion('${match}')">${match}</div>`
+                    ).join('');
+                    suggestions.style.display = 'block';
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchOnMap();
+                }
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.map-search-container')) {
+                    suggestions.style.display = 'none';
+                }
+            });
+        }
+
+        function searchOnMap() {
+            const query = document.getElementById('mapSearchInput').value.trim();
+            if (!query) return;
+
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+            }
+
+            const cityCoords = algerianCities[query];
+            if (cityCoords) {
+                map.flyTo(cityCoords, 12, {
+                    animate: true,
+                    duration: 1.5
+                });
+                
+                searchMarker = L.marker(cityCoords, {
+                    icon: L.divIcon({
+                        html: '<div style="background: #ff6b6b; border-radius: 50%; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>',
+                        className: 'search-marker',
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    })
+                }).addTo(map);
+                
+                document.getElementById('searchSuggestions').style.display = 'none';
+                return;
+            }
+
+            const matchingProperties = properties.filter(p => 
+                p.title.toLowerCase().includes(query.toLowerCase()) ||
+                p.city.toLowerCase().includes(query.toLowerCase()) ||
+                p.description.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (matchingProperties.length > 0) {
+                highlightProperties(matchingProperties);
+                
+                const firstMatch = matchingProperties[0];
+                map.flyTo(firstMatch.location, 14, {
+                    animate: true,
+                    duration: 1.5
+                });
+                
+                searchMarker = L.marker(firstMatch.location, {
+                    icon: L.divIcon({
+                        html: '<div style="background: #ff6b6b; border-radius: 50%; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>',
+                        className: 'search-marker',
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    })
+                }).addTo(map);
+            }
+
+            document.getElementById('searchSuggestions').style.display = 'none';
+        }
+
+        function selectSearchSuggestion(suggestion) {
+            document.getElementById('mapSearchInput').value = suggestion;
+            searchOnMap();
+        }
+
+        function highlightProperties(propertiesToHighlight) {
+            const propertyCards = document.querySelectorAll('.property-card');
+            propertyCards.forEach(card => {
+                card.classList.remove('highlighted');
+            });
+
+            propertiesToHighlight.forEach(property => {
+                const card = document.querySelector(`[data-property-id="${property.id}"]`);
+                if (card) {
+                    card.classList.add('highlighted');
+                }
+            });
+        }
+
+        function centerMapOnUser() {
+            if ("geolocation" in navigator) {
+                const button = document.querySelector('.map-control-btn[onclick="centerMapOnUser()"]');
+                const originalHtml = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                button.disabled = true;
+                
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        map.flyTo([lat, lng], 15, {
+                            animate: true,
+                            duration: 2
+                        });
+                        
+                        if (window.userLocationMarker) {
+                            map.removeLayer(window.userLocationMarker);
+                        }
+                        
+                        window.userLocationMarker = L.marker([lat, lng], {
+                            icon: L.divIcon({
+                                html: '<div style="background: #4CAF50; border-radius: 50%; width: 15px; height: 15px; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3); animation: pulse 2s infinite;"></div><style>@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }</style>',
+                                className: 'user-location-marker',
+                                iconSize: [15, 15],
+                                iconAnchor: [7.5, 7.5]
+                            })
+                        }).addTo(map);
+                        
+                        button.innerHTML = originalHtml;
+                        button.disabled = false;
+                    },
+                    error => {
+                        alert('لم يتمكن من الوصول إلى موقعك');
+                        button.innerHTML = originalHtml;
+                        button.disabled = false;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                alert('المتصفح لا يدعم تحديد الموقع');
+            }
+        }
+
+        function toggleMapView() {
+            const button = document.querySelector('.map-control-btn[onclick="toggleMapView()"]');
+            
+            if (currentMapView === 'streets') {
+                map.eachLayer(layer => {
+                    if (layer instanceof L.TileLayer) {
+                        map.removeLayer(layer);
+                    }
+                });
+                
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: '© Esri',
+                    maxZoom: 19
+                }).addTo(map);
+                
+                currentMapView = 'satellite';
+                button.classList.add('active');
+                button.title = 'عرض الشوارع';
+            } else {
+                map.eachLayer(layer => {
+                    if (layer instanceof L.TileLayer) {
+                        map.removeLayer(layer);
+                    }
+                });
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(map);
+                
+                currentMapView = 'streets';
+                button.classList.remove('active');
+                button.title = 'عرض القمر الصناعي';
+            }
+        }
+
+        function toggleHeatmap() {
+            const button = document.querySelector('.map-control-btn[onclick="toggleHeatmap()"]');
+            
+            if (!heatmapEnabled) {
+                properties.forEach(property => {
+                    const circle = L.circle(property.location, {
+                        color: '#ff6b6b',
+                        fillColor: '#ff6b6b',
+                        fillOpacity: 0.2,
+                        radius: 1000,
+                        weight: 2
+                    }).addTo(map);
+                    
+                    if (!window.heatmapLayers) {
+                        window.heatmapLayers = [];
+                    }
+                    window.heatmapLayers.push(circle);
+                });
+                
+                heatmapEnabled = true;
+                button.classList.add('active');
+                button.title = 'إخفاء خريطة الكثافة';
+            } else {
+                if (window.heatmapLayers) {
+                    window.heatmapLayers.forEach(layer => {
+                        map.removeLayer(layer);
+                    });
+                    window.heatmapLayers = [];
+                }
+                
+                heatmapEnabled = false;
+                button.classList.remove('active');
+                button.title = 'إظهار خريطة الكثافة';
+            }
         }
         
-        // Load data from localStorage
         function loadData() {
-            const storedProperties = localStorage.getItem('aqari_properties');
-            const storedUsers = localStorage.getItem('aqari_users');
-            const storedCurrentUser = localStorage.getItem('aqari_current_user');
-            
-            if (storedProperties) {
-                properties = JSON.parse(storedProperties);
-            }
-            
-            if (storedUsers) {
-                users = JSON.parse(storedUsers);
-            }
-            
-            if (storedCurrentUser) {
-                currentUser = JSON.parse(storedCurrentUser);
+            if (window.aqariData) {
+                properties = window.aqariData.properties || [];
+                users = window.aqariData.users || [];
+                currentUser = window.aqariData.currentUser || null;
                 updateAuthUI();
             }
-            
             displayProperties();
         }
         
-        // Save data to localStorage
         function saveData() {
-            localStorage.setItem('aqari_properties', JSON.stringify(properties));
-            localStorage.setItem('aqari_users', JSON.stringify(users));
-            if (currentUser) {
-                localStorage.setItem('aqari_current_user', JSON.stringify(currentUser));
-            }
+            window.aqariData = {
+                properties,
+                users,
+                currentUser
+            };
         }
         
-        // Check login status
         function checkLogin() {
-            const storedUser = localStorage.getItem('aqari_current_user');
-            if (storedUser) {
-                currentUser = JSON.parse(storedUser);
-                updateAuthUI();
+            if (window.authSystem) {
+                const userData = authSystem.getCurrentUser();
+                if (userData) {
+                    currentUser = userData;
+                    updateAuthUI();
+                    console.log('✓ المستخدم مسجل الدخول:', userData.name);
+                }
             }
         }
         
-        // Update authentication UI
         function updateAuthUI() {
             const authButtons = document.getElementById('authButtons');
             const userInfo = document.getElementById('userInfo');
@@ -900,37 +1419,31 @@
             if (currentUser) {
                 authButtons.style.display = 'none';
                 userInfo.style.display = 'flex';
-                userName.textContent = `مرحبا، ${currentUser.name}`;
+                userName.textContent = `مرحباً، ${currentUser.name}`;
             } else {
                 authButtons.style.display = 'flex';
                 userInfo.style.display = 'none';
             }
         }
         
-        // Setup event listeners
         function setupEventListeners() {
-            // Image preview
             document.getElementById('propertyImages').addEventListener('change', handleImagePreview);
-            
-            // Forms
             document.getElementById('loginForm').addEventListener('submit', handleLogin);
             document.getElementById('registerForm').addEventListener('submit', handleRegister);
             document.getElementById('addPropertyForm').addEventListener('submit', handleAddProperty);
             
-            // Filter inputs
             ['typeFilter', 'minPriceFilter', 'maxPriceFilter', 'cityFilter'].forEach(id => {
                 document.getElementById(id).addEventListener('change', applyFilters);
                 document.getElementById(id).addEventListener('input', applyFilters);
             });
         }
         
-        // Load sample properties
         function loadSampleProperties() {
             if (properties.length === 0) {
                 const sampleProperties = [
                     {
                         id: 1,
-                        title: 'شقة رائعة في وسط الجزائر',
+                        title: 'شقة راقية في وسط الجزائر',
                         type: 'apartment',
                         price: 15000000,
                         area: 120,
@@ -999,6 +1512,24 @@
                         },
                         rating: 4.6,
                         date: '2024-01-05'
+                    },
+                    {
+                        id: 5,
+                        title: 'فيلا فاخرة في عنابة',
+                        type: 'house',
+                        price: 35000000,
+                        area: 300,
+                        city: 'عنابة',
+                        description: 'فيلا فاخرة مع إطلالة على البحر، تشطيب راقي',
+                        images: ['https://images.unsplash.com/photo-1613977257363-707ba9348227?w=400'],
+                        location: [36.9000, 7.7667],
+                        seller: {
+                            name: 'كريم الدين',
+                            phone: '0999654321',
+                            email: 'karim@example.com'
+                        },
+                        rating: 4.9,
+                        date: '2024-01-12'
                     }
                 ];
                 
@@ -1008,20 +1539,17 @@
             }
         }
         
-        // Display properties on map and in sidebar
         function displayProperties() {
             clearMarkers();
             displayPropertiesInSidebar();
             displayPropertiesOnMap();
         }
         
-        // Clear existing markers
         function clearMarkers() {
             markers.forEach(marker => map.removeLayer(marker));
             markers = [];
         }
         
-        // Display properties in sidebar
         function displayPropertiesInSidebar() {
             const propertiesList = document.getElementById('propertiesList');
             propertiesList.innerHTML = '';
@@ -1037,10 +1565,10 @@
             });
         }
         
-        // Create property card
         function createPropertyCard(property) {
             const card = document.createElement('div');
             card.className = 'property-card';
+            card.setAttribute('data-property-id', property.id);
             card.onclick = () => showPropertyDetails(property);
             
             const stars = '★'.repeat(Math.floor(property.rating)) + '☆'.repeat(5 - Math.floor(property.rating));
@@ -1058,15 +1586,26 @@
                     <span>(${property.rating})</span>
                 </div>
             `;
+
+            card.addEventListener('mouseenter', () => {
+                const marker = markers.find(m => m.propertyId === property.id);
+                if (marker) {
+                    marker.openPopup();
+                }
+            });
             
             return card;
         }
         
-        // Display properties on map
         function displayPropertiesOnMap() {
             properties.forEach(property => {
                 const icon = getPropertyIcon(property.type);
-                const marker = L.marker(property.location, { icon }).addTo(map);
+                const marker = L.marker(property.location, { 
+                    icon,
+                    riseOnHover: true
+                }).addTo(map);
+                
+                marker.propertyId = property.id;
                 
                 const popupContent = `
                     <div class="popup-title">${property.title}</div>
@@ -1076,34 +1615,44 @@
                     </button>
                 `;
                 
-                marker.bindPopup(popupContent);
+                marker.bindPopup(popupContent, {
+                    maxWidth: 250,
+                    className: 'custom-popup'
+                });
+                
                 markers.push(marker);
+
+                marker.on('click', () => {
+                    const card = document.querySelector(`[data-property-id="${property.id}"]`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        card.classList.add('highlighted');
+                        setTimeout(() => card.classList.remove('highlighted'), 3000);
+                    }
+                });
             });
         }
         
-        // Get property icon based on type
         function getPropertyIcon(type) {
             const iconMap = {
                 apartment: '🏢',
                 house: '🏠',
-                land: '🌍',
+                land: '🌿',
                 shop: '🏪'
             };
             
             return L.divIcon({
-                html: `<div style="background: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 3px solid #667eea; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">${iconMap[type]}</div>`,
+                html: `<div style="background: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 3px solid #667eea; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;">${iconMap[type]}</div>`,
                 className: 'custom-div-icon',
                 iconSize: [40, 40],
                 iconAnchor: [20, 20]
             });
         }
         
-        // Format price with thousands separator
         function formatPrice(price) {
             return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
         
-        // Show property details modal
         function showPropertyDetails(property) {
             const modal = document.getElementById('propertyModal');
             const detailsContainer = document.getElementById('propertyDetails');
@@ -1179,20 +1728,21 @@
             modal.style.display = 'flex';
         }
         
-        // Show property on map
         function showPropertyOnMap(location) {
             closeModal('propertyModal');
-            map.setView(location, 15);
+            map.flyTo(location, 16, {
+                animate: true,
+                duration: 2
+            });
         }
         
-        // Apply filters
         function applyFilters() {
             const typeFilter = document.getElementById('typeFilter').value;
             const minPrice = parseInt(document.getElementById('minPriceFilter').value) || 0;
             const maxPrice = parseInt(document.getElementById('maxPriceFilter').value) || Infinity;
             const cityFilter = document.getElementById('cityFilter').value;
             
-            const allProperties = JSON.parse(localStorage.getItem('aqari_properties')) || [];
+            const allProperties = window.aqariData ? window.aqariData.properties : [];
             
             const filteredProperties = allProperties.filter(property => {
                 const matchesType = !typeFilter || property.type === typeFilter;
@@ -1207,7 +1757,6 @@
             displayProperties();
         }
         
-        // Authentication functions
         function openLoginModal() {
             document.getElementById('loginModal').style.display = 'flex';
         }
@@ -1216,26 +1765,46 @@
             document.getElementById('registerModal').style.display = 'flex';
         }
         
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
             
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
             
-            const user = users.find(u => u.email === email && u.password === password);
-            
-            if (user) {
-                currentUser = user;
-                updateAuthUI();
-                closeModal('loginModal');
-                alert('تم تسجيل الدخول بنجاح!');
-                saveData();
-            } else {
-                alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+            try {
+                // محاولة استخدام نظام المصادقة المحلي أولاً
+                if (window.authSystem) {
+                    const result = authSystem.login(email, password);
+                    currentUser = result.user;
+                    updateAuthUI();
+                    closeModal('loginModal');
+                    
+                    if (window.Utils) {
+                        Utils.showNotification('تم تسجيل الدخول بنجاح', 'success');
+                    } else {
+                        alert('تم تسجيل الدخول بنجاح!');
+                    }
+                    
+                    // محاولة تحميل العقارات من API إذا كان متاحاً
+                    if (window.api) {
+                        try {
+                            await loadPropertiesFromAPI();
+                        } catch (error) {
+                            console.warn('Backend غير متاح');
+                        }
+                    }
+                    return;
+                }
+            } catch (error) {
+                if (window.Utils) {
+                    Utils.showNotification(error.message, 'error');
+                } else {
+                    alert(error.message);
+                }
             }
         }
         
-        function handleRegister(e) {
+        async function handleRegister(e) {
             e.preventDefault();
             
             const name = document.getElementById('registerName').value;
@@ -1250,37 +1819,59 @@
                 return;
             }
             
-            if (users.some(u => u.email === email)) {
-                alert('البريد الإلكتروني مستخدم بالفعل');
-                return;
+            try {
+                // استخدام نظام المصادقة المحلي
+                if (window.authSystem) {
+                    const result = authSystem.register({
+                        name, email, phone, type, password
+                    });
+                    
+                    currentUser = result.user;
+                    updateAuthUI();
+                    closeModal('registerModal');
+                    
+                    if (window.Utils) {
+                        Utils.showNotification('تم إنشاء الحساب بنجاح', 'success');
+                    } else {
+                        alert('تم إنشاء الحساب بنجاح!');
+                    }
+                    
+                    // محاولة تحميل العقارات من API إذا كان متاحاً
+                    if (window.api) {
+                        try {
+                            await loadPropertiesFromAPI();
+                        } catch (error) {
+                            console.warn('Backend غير متاح');
+                        }
+                    }
+                    return;
+                }
+            } catch (error) {
+                if (window.Utils) {
+                    Utils.showNotification(error.message, 'error');
+                } else {
+                    alert(error.message);
+                }
             }
-            
-            const newUser = {
-                id: users.length + 1,
-                name,
-                email,
-                phone,
-                type,
-                password,
-                joinDate: new Date().toISOString().split('T')[0]
-            };
-            
-            users.push(newUser);
-            currentUser = newUser;
-            updateAuthUI();
-            closeModal('registerModal');
-            alert('تم إنشاء الحساب بنجاح!');
-            saveData();
         }
         
         function logout() {
+            if (window.authSystem) {
+                authSystem.logout();
+            }
+            if (window.api) {
+                api.logout();
+            }
             currentUser = null;
-            localStorage.removeItem('aqari_current_user');
             updateAuthUI();
-            alert('تم تسجيل الخروج بنجاح');
+            
+            if (window.Utils) {
+                Utils.showNotification('تم تسجيل الخروج بنجاح', 'info');
+            } else {
+                alert('تم تسجيل الخروج بنجاح');
+            }
         }
         
-        // Add property functions
         function openAddPropertyModal() {
             if (!currentUser) {
                 alert('يجب تسجيل الدخول أولاً لإضافة عقار');
@@ -1289,7 +1880,7 @@
             }
             
             document.getElementById('addPropertyModal').style.display = 'flex';
-            initAddPropertyMap();
+            setTimeout(() => initAddPropertyMap(), 200);
         }
         
         function initAddPropertyMap() {
@@ -1297,7 +1888,7 @@
                 addPropertyMap.remove();
             }
             
-            setTimeout(() => {
+            try {
                 addPropertyMap = L.map('addPropertyMap').setView([36.7538, 3.0588], 6);
                 
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1314,7 +1905,14 @@
                     selectedMarker = L.marker(e.latlng).addTo(addPropertyMap);
                     selectedLocation = [e.latlng.lat, e.latlng.lng];
                 });
-            }, 100);
+                
+                setTimeout(() => {
+                    addPropertyMap.invalidateSize();
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error initializing add property map:', error);
+            }
         }
         
         function handleImagePreview(e) {
@@ -1334,12 +1932,51 @@
             });
         }
         
-        function handleAddProperty(e) {
+        async function handleAddProperty(e) {
             e.preventDefault();
             
             if (!selectedLocation) {
                 alert('يرجى اختيار موقع العقار على الخريطة');
                 return;
+            }
+            
+            if (window.api && window.api.token) {
+                try {
+                    const formData = new FormData();
+                    formData.append('title', document.getElementById('propertyTitle').value);
+                    formData.append('type', document.getElementById('propertyType').value);
+                    formData.append('price', document.getElementById('propertyPrice').value);
+                    formData.append('area', document.getElementById('propertyArea').value);
+                    formData.append('city', document.getElementById('propertyCity').value);
+                    formData.append('description', document.getElementById('propertyDescription').value);
+                    formData.append('location', JSON.stringify({
+                        type: 'Point',
+                        coordinates: [selectedLocation[1], selectedLocation[0]]
+                    }));
+                    
+                    const files = document.getElementById('propertyImages').files;
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append('images', files[i]);
+                    }
+                    
+                    const response = await api.createProperty(formData);
+                    
+                    if (window.Utils) {
+                        Utils.showNotification('تم إضافة العقار بنجاح', 'success');
+                    } else {
+                        alert('تم إضافة العقار بنجاح!');
+                    }
+                    
+                    closeModal('addPropertyModal');
+                    document.getElementById('addPropertyForm').reset();
+                    document.getElementById('imagePreview').innerHTML = '';
+                    selectedLocation = null;
+                    
+                    await loadPropertiesFromAPI();
+                    return;
+                } catch (error) {
+                    console.warn('Backend غير متاح، استخدام التخزين المحلي');
+                }
             }
             
             const title = document.getElementById('propertyTitle').value;
@@ -1349,7 +1986,6 @@
             const city = document.getElementById('propertyCity').value;
             const description = document.getElementById('propertyDescription').value;
             
-            // Handle images (in a real app, these would be uploaded to a server)
             const images = Array.from(document.getElementById('propertyImages').files).map(file => {
                 return URL.createObjectURL(file);
             });
@@ -1359,7 +1995,7 @@
             }
             
             const newProperty = {
-                id: properties.length + 1,
+                id: Date.now(),
                 title,
                 type,
                 price,
@@ -1377,26 +2013,45 @@
                 date: new Date().toISOString().split('T')[0]
             };
             
-            properties.push(newProperty);
+            if (!window.aqariData) {
+                window.aqariData = { properties: [], users: [], currentUser: null };
+            }
+            
+            window.aqariData.properties = window.aqariData.properties || [];
+            window.aqariData.properties.push(newProperty);
+            
+            properties = window.aqariData.properties;
             saveData();
             displayProperties();
             closeModal('addPropertyModal');
             alert('تم إضافة العقار بنجاح!');
             
-            // Reset form
             document.getElementById('addPropertyForm').reset();
             document.getElementById('imagePreview').innerHTML = '';
             selectedLocation = null;
         }
         
-        // Utility functions
-        function closeModal(modalId) {
-            document.getElementById(modalId).style.display = 'none';
-        }
-        
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            const icon = toggleBtn.querySelector('i');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                sidebar.classList.remove('collapsed');
+                icon.className = 'fas fa-chevron-right';
+            } else {
+                sidebar.classList.add('collapsed');
+                icon.className = 'fas fa-chevron-left';
+            }
+        }
+        
+        function toggleSidebarMobile() {
+            const sidebar = document.getElementById('sidebar');
             sidebar.classList.toggle('open');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
         }
         
         function viewFullImage(imageSrc) {
@@ -1415,41 +2070,61 @@
                         url: shareUrl
                     });
                 } else {
-                    // Fallback to clipboard
-                    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-                    alert('تم نسخ رابط العقار');
+                    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).then(() => {
+                        alert('تم نسخ رابط العقار');
+                    }).catch(() => {
+                        alert('لا يمكن نسخ الرابط');
+                    });
                 }
             }
         }
-        
-        // Initialize tooltips and animations
-        function initAnimations() {
-            // Add scroll animations
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
-            
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
+
+        async function loadPropertiesFromAPI() {
+            if (window.api && window.api.token) {
+                try {
+                    const response = await api.getProperties();
+                    if (response.properties && response.properties.length > 0) {
+                        properties = response.properties.map(p => ({
+                            ...p,
+                            id: p._id || p.id,
+                            location: p.location.coordinates ? 
+                                [p.location.coordinates[1], p.location.coordinates[0]] : 
+                                p.location,
+                            seller: {
+                                name: p.seller.name,
+                                phone: p.seller.phone,
+                                email: p.seller.email
+                            }
+                        }));
+                        displayProperties();
+                        console.log('✓ تم تحميل العقارات من Backend');
+                        return true;
                     }
-                });
-            }, observerOptions);
-            
-            // Observe property cards
-            document.querySelectorAll('.property-card').forEach(card => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                card.style.transition = 'all 0.5s ease';
-                observer.observe(card);
-            });
+                } catch (error) {
+                    console.warn('تعذر تحميل العقارات من Backend');
+                }
+            }
+            return false;
+        }
+
+        function showStatisticsModal() {
+            if (window.aqariAdvanced && window.aqariAdvanced.statistics) {
+                const stats = window.aqariAdvanced.statistics.calculateStatistics(properties);
+                window.aqariAdvanced.statistics.displayStatistics(stats);
+            }
         }
         
-        // Call animations after properties are loaded
-        setTimeout(initAnimations, 1000);
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                if (map) {
+                    map.invalidateSize();
+                }
+            }, 500);
+        });
     </script>
+
+    <!-- تحميل سكريپت init.js في النهاية -->
+    <script src="init.js"></script>
+
 </body>
 </html>
